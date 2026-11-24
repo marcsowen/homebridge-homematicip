@@ -74,6 +74,12 @@
               "type": "boolean",
               "default": false
             },
+            "boostSwitch": {
+              "title": "Expose Boost Switch",
+              "description": "Radiator and wall thermostats only. Add a HomeKit switch that starts and stops boost in the thermostat's room. Boost needs a radiator thermostat in that room and ends on its own after the duration set in the Homematic IP app.",
+              "type": "boolean",
+              "default": false
+            },
             "lightSensor": {
               "title": "Expose Light Sensor",
               "description": "Motion detectors only (HmIP-SMI, HmIP-SMO-A and HmIP-SMI55). Add their brightness measurement as a HomeKit light sensor.",
