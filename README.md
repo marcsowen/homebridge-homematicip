@@ -99,6 +99,12 @@ A missing or unsupported duration causes activation to fail; it never defaults t
 The switch follows changes made in the app and turns off when the duration expires. Holiday mode is not shown as eco mode.
 Set `hideEcoMode` to `true`, or hide the `HOME_ECO_MODE` entry in per-device options, to remove the switch.
 
+### Boost
+
+Set the per-device option `boostSwitch` on a radiator or wall thermostat to add a "Boost" switch to it. The switch starts
+and stops boost for the thermostat's room and follows changes made in the Homematic IP app or on the device. Boost needs
+a radiator thermostat in that room and ends on its own after the duration configured in the app.
+
 ### Accessory synchronization
 
 Devices added to or removed from the Homematic IP installation are reflected in Homebridge while the plugin is running.
