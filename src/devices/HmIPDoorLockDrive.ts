@@ -5,6 +5,8 @@ import type {HmIPPlatform} from "../HmIPPlatform.js";
 import type {HmIPPlatformAccessory} from "../HmIPTypes.js";
 import {HmIPGenericDevice} from "./HmIPGenericDevice.js";
 
+const OPEN_LATCH_SWITCH_RESET_MILLIS = 1000;
+
 enum LockState {
     OPEN = "OPEN",
     UNLOCKED = "UNLOCKED",
@@ -65,6 +67,24 @@ export class HmIPDoorLockDrive extends HmIPGenericDevice {
             .getCharacteristic(this.platform.Characteristic.LockTargetState)
             .onGet(connectedGet(this.platform, this.handleLockTargetStateGet.bind(this)))
             .onSet(connectedSet(this.platform, this.handleLockTargetStateSet.bind(this)));
+
+        if (this.accessoryConfig?.openLatchSwitch === true) {
+            const openLatchService = this.getOrAddService(
+                this.platform.Service.Switch,
+                `${accessory.context.device.label} Open`,
+                "openLatch",
+            );
+            openLatchService
+                .getCharacteristic(this.platform.Characteristic.On)
+                .onGet(connectedGet(this.platform, () => false))
+                .onSet(connectedSet(this.platform, (value) => this.handleOpenLatchSet(openLatchService, value)));
+        } else {
+            const openLatchService = this.accessory.getServiceById(this.platform.Service.Switch, "openLatch");
+            if (openLatchService !== undefined) {
+                this.platform.log.info("Removing open latch switch from %s", accessory.context.device.label);
+                this.accessory.removeService(openLatchService);
+            }
+        }
     }
 
     handleLockCurrentStateGet() {
@@ -82,11 +102,28 @@ export class HmIPDoorLockDrive extends HmIPGenericDevice {
             this.accessory.displayName,
             this.getLockTargetStateString(value),
         );
+        await this.sendLockState(this.getHmIPTargetLockState(value));
+    }
+
+    // The switch is momentary: it turns itself off again whether or not the command succeeds.
+    private async handleOpenLatchSet(service: Service, value: CharacteristicValue): Promise<void> {
+        if (!value) {
+            return;
+        }
+        setTimeout(
+            () => service.updateCharacteristic(this.platform.Characteristic.On, false),
+            OPEN_LATCH_SWITCH_RESET_MILLIS,
+        );
+        this.platform.log.info("Opening latch of door lock drive %s", this.accessory.displayName);
+        await this.sendLockState(LockState.OPEN);
+    }
+
+    private async sendLockState(targetLockState: LockState): Promise<void> {
         const body = {
             channelIndex: 1,
             deviceId: this.accessory.context.device.id,
             authorizationPin: this.pin !== undefined ? this.pin : "",
-            targetLockState: this.getHmIPTargetLockState(value),
+            targetLockState,
         };
         await this.platform.connector.command("setLockState", body);
     }
@@ -144,7 +181,7 @@ export class HmIPDoorLockDrive extends HmIPGenericDevice {
         }
     }
 
-    private getHmIPTargetLockState(lockTargetState: CharacteristicValue): string {
+    private getHmIPTargetLockState(lockTargetState: CharacteristicValue): LockState {
         switch (lockTargetState) {
             case this.platform.Characteristic.LockTargetState.UNSECURED:
                 if (this.openLatch) {

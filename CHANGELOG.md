@@ -1,3 +1,9 @@
+## Unreleased
+
+### Improvements
+
+- **HmIP-DLD**: Added the per-device `openLatchSwitch` option, which adds a HomeKit switch that opens the door by pulling the latch, while the lock itself keeps locking and unlocking ([#647](https://github.com/marcsowen/homebridge-homematicip/issues/647)).
+
 ## 2.15.0 (2026-11-16)
 
 ### Improvements
