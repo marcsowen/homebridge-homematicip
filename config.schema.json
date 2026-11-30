@@ -92,6 +92,12 @@
               "type": "boolean",
               "default": false
             },
+            "openLatchSwitch": {
+              "title": "Expose Open Latch Switch",
+              "description": "HmIP-DLD door lock drive only. Add a HomeKit switch that unlocks the door and pulls the latch. It turns itself off after a second. Locking and unlocking with the lock stay as they are.",
+              "type": "boolean",
+              "default": false
+            },
             "pin": {
               "title": "Authorization PIN",
               "description": "HmIP-DLD door lock drive only. Enter the optional PIN assigned in the Homematic IP app under Settings / Access Authorizations.",
