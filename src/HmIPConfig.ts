@@ -8,6 +8,7 @@ export interface HmIPDeviceConfig {
     lightSensor?: boolean;
     lightSwitch?: boolean;
     openLatch?: boolean;
+    openLatchSwitch?: boolean;
     pin?: string;
     separateChannels?: boolean;
     simpleSwitch?: boolean;
