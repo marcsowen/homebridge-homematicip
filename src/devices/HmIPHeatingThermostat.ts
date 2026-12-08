@@ -111,6 +111,8 @@ export class HmIPHeatingThermostat extends HmIPGenericDevice {
     protected controlMode = "UNKNOWN";
     protected valveState: ValveState = ValveState.ERROR_POSITION;
     protected eventEmitterTimeout: NodeJS.Timeout | null = null;
+    private boost = false;
+    private readonly boostService: Service | undefined;
     private readonly historyService;
 
     constructor(platform: HmIPPlatform, accessory: HmIPPlatformAccessory) {
@@ -165,6 +167,30 @@ export class HmIPHeatingThermostat extends HmIPGenericDevice {
         this.service
             .getCharacteristic(this.platform.customCharacteristic.characteristic.ValvePosition)
             .onGet(connectedGet(this.platform, () => this.getCurrentValvePositionAsInt()));
+
+        if (this.accessoryConfig?.boostSwitch === true) {
+            this.boostService = this.getOrAddService(
+                this.platform.Service.Switch,
+                `${accessory.context.device.label} Boost`,
+                "boost",
+            );
+            this.boostService
+                .getCharacteristic(this.platform.Characteristic.On)
+                .onGet(connectedGet(this.platform, () => this.boost))
+                .onSet(connectedSet(this.platform, (value) => this.handleBoostSet(value)));
+        } else {
+            const boostService = this.accessory.getServiceById(this.platform.Service.Switch, "boost");
+            if (boostService !== undefined) {
+                this.platform.log.info("Removing boost switch from %s", accessory.context.device.label);
+                this.accessory.removeService(boostService);
+            }
+        }
+    }
+
+    private async handleBoostSet(value: CharacteristicValue): Promise<void> {
+        const boost = Boolean(value);
+        this.platform.log.info("Setting boost for %s to %s", this.accessory.displayName, boost ? "ON" : "OFF");
+        await this.platform.connector.apiCall("group/heating/setBoost", {groupId: this.heatingGroupId, boost});
     }
 
     protected getHistoryEventType(): string {
@@ -353,6 +379,17 @@ export class HmIPHeatingThermostat extends HmIPGenericDevice {
                 this.platform.Characteristic.TargetHeatingCoolingState,
                 this.getTargetHeatingCoolingState(),
             );
+        }
+
+        // boostMode is not part of the typed heating group
+        const boostMode: unknown = (heatingGroup as {boostMode?: unknown}).boostMode;
+        if (typeof boostMode === "boolean") {
+            if (boostMode !== this.boost) {
+                this.boost = boostMode;
+                this.platform.log.info("Boost of %s changed to %s", this.accessory.displayName, this.boost);
+            }
+            // Also reset restored HomeKit state when the initial cloud state is inactive.
+            this.boostService?.updateCharacteristic(this.platform.Characteristic.On, this.boost);
         }
 
         if (emitServiceConfigurationChange) {

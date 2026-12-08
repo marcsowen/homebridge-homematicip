@@ -1,3 +1,9 @@
+## Unreleased
+
+### Improvements
+
+- **Thermostats**: Added the per-device `boostSwitch` option, which adds a HomeKit switch to a radiator or wall thermostat that starts and stops boost in its room ([#413](https://github.com/marcsowen/homebridge-homematicip/issues/413)).
+
 ## 2.15.0 (2026-11-16)
 
 ### Improvements
