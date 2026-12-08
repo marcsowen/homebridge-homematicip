@@ -47,6 +47,13 @@ test("offers the rotary handle contact sensor option", () => {
     assert.match(option.description, /HmIP-SRH/);
 });
 
+test("offers the thermostat boost switch option", () => {
+    const option = configSchema.schema.properties.devices.items.properties.boostSwitch;
+
+    assert.equal(option?.type, "boolean");
+    assert.equal(option.default, false);
+});
+
 test("detects legacy object-based per-device configuration", () => {
     assert.equal(hasLegacyDeviceConfig(undefined), false);
     assert.equal(hasLegacyDeviceConfig([]), false);

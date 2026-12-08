@@ -3,6 +3,7 @@ import type {PlatformConfig} from "homebridge";
 export interface HmIPDeviceConfig {
     asContactSensor?: boolean;
     asClimateSensor?: boolean;
+    boostSwitch?: boolean;
     hide?: boolean;
     lightSensor?: boolean;
     lightSwitch?: boolean;

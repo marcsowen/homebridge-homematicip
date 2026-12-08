@@ -2,7 +2,11 @@
 
 ### Improvements
 
+
 - **HmIP-DLD**: Added the per-device `openLatchSwitch` option, which adds a HomeKit switch that opens the door by pulling the latch, while the lock itself keeps locking and unlocking ([#647](https://github.com/marcsowen/homebridge-homematicip/issues/647)).
+
+- **Thermostats**: Added the per-device `boostSwitch` option, which adds a HomeKit switch to a radiator or wall thermostat that starts and stops boost in its room ([#413](https://github.com/marcsowen/homebridge-homematicip/issues/413)).
+
 
 ## 2.15.0 (2026-11-16)
 

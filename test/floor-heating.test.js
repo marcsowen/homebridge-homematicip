@@ -85,7 +85,7 @@ class ThermostatService extends MockService {
     }
 }
 
-const Service = {AccessoryInformation: "AccessoryInformation", Thermostat: ThermostatService};
+const Service = {AccessoryInformation: "AccessoryInformation", Switch: {UUID: "Switch"}, Thermostat: ThermostatService};
 
 function createAccessory(device, services = []) {
     return {

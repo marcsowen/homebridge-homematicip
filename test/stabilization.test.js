@@ -111,6 +111,7 @@ const Service = {
     LightSensor: LightSensorService,
     MotionSensor: MotionSensorService,
     OccupancySensor: OccupancySensorService,
+    Switch: serviceClass("Switch"),
     TemperatureSensor: TemperatureSensorService,
     Thermostat: ThermostatService,
 };
